@@ -93,6 +93,61 @@ class WebTests(unittest.TestCase):
         self.assertEqual(status, 400)
         self.assertIn(b"Check your input", body)
 
+    def test_russian_home(self):
+        status, body = self.request("GET", "/?lang=ru")
+        self.assertEqual(status, 200)
+        page = body.decode()
+        self.assertIn('lang="ru"', page)
+        self.assertIn("Сверка таблиц", page)
+        self.assertIn('action="/compare?lang=ru"', page)
+        self.assertIn('formtarget="_blank"', page)
+
+    def test_invalid_language_falls_back_to_english(self):
+        status, body = self.request("GET", "/?lang=xx")
+        self.assertEqual(status, 200)
+        self.assertIn(b'lang="en"', body)
+
+    def test_russian_demo_preview_and_report(self):
+        status, body = self.post("/demo?lang=ru", {})
+        self.assertEqual(status, 200)
+        self.assertIn("Результаты сверки", body.decode())
+        self.assertIn("Без изменений", body.decode())
+        self.assertIn(b"/demo/report.xlsx", body)
+        status, data = self.request("GET", "/demo/report.xlsx")
+        self.assertEqual(status, 200)
+        self.assertEqual(len(read_xlsx(data, "Records").rows), 5)
+
+    def test_russian_group_preview(self):
+        status, body = self.post("/group?lang=ru", {"data": demo()[1], "group": "District", "metric": "Staff FTE"})
+        self.assertEqual(status, 200)
+        page = body.decode()
+        self.assertIn("Сумма: Staff FTE", page)
+        self.assertIn("Всего", page)
+        self.assertIn("North", page)
+
+    def test_russian_validation_error(self):
+        status, body = self.post("/group?lang=ru", {"data": b"bad", "group": "District"})
+        self.assertEqual(status, 400)
+        self.assertIn("Не удалось прочитать файл XLSX", body.decode())
+
+    def test_russian_dynamic_error_is_escaped(self):
+        status, body = self.post("/group?lang=ru", {"data": demo()[1], "group": "<script>alert(1)</script>"})
+        self.assertEqual(status, 400)
+        page = body.decode()
+        self.assertIn("Не найдены столбцы:", page)
+        self.assertIn("&lt;script&gt;", page)
+        self.assertNotIn("<script>", page)
+
+    def test_russian_comparison_preserves_export(self):
+        before, after = demo()
+        fields = {"before": before, "after": after, "key": "School ID"}
+        status, body = self.post("/compare?lang=ru", fields)
+        self.assertEqual(status, 200)
+        self.assertIn("Изменённые ячейки", body.decode())
+        status, data = self.post("/compare?lang=ru", {**fields, "output": "xlsx"})
+        self.assertEqual(status, 200)
+        self.assertEqual(len(read_xlsx(data, "Records").rows), 5)
+
 
 if __name__ == "__main__":
     unittest.main()
