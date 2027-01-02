@@ -2,7 +2,7 @@
 
 Open-source spreadsheet reconciliation and reporting for educational institutions and youth organizations.
 
-**Version 0.1.0** is an initial, local-first prototype. Its aim is to reduce repetitive administrative work without sending spreadsheets to a cloud service.
+**OpenEdu Toolkit** is an initial, local-first prototype. [Русская инструкция](README.ru.md). Its aim is to reduce repetitive administrative work without sending spreadsheets to a cloud service.
 
 ## Features
 
@@ -34,14 +34,14 @@ python -m pip install -r requirements.txt
 python -m openedu
 ```
 
-Open **http://127.0.0.1:8765** in your browser. Press Ctrl+C in the terminal to stop the service. To use another port, run `python -m openedu --port 8766`.
+Open **http://127.0.0.1:8765** in your browser. Select English or Русский in the header (or open http://127.0.0.1:8765/?lang=ru). The interface and common validation messages are bilingual; input headers, data, and exported workbook labels remain as in the original English report format. Press Ctrl+C in the terminal to stop the service. To use another port, run `python -m openedu --port 8766`.
 
 ## Example workflow
 
 1. Download the two synthetic workbooks from the home page.
 2. Upload them into Compare workbooks, using `School ID` as the key. Use the first worksheet or specify `Schools`.
 3. Preview the changes: 2 unchanged, 1 changed, 1 added and 1 removed.
-4. Return to the form, select the files again and choose Export report to save the complete result.
+4. The preview opens in a new tab; return to the original form tab and choose Export report without reselecting files. The built-in sample comparison also offers a direct report download.
 5. Under Group statistics, upload the second workbook. Enter `District` as the group and `Staff FTE` as the numeric column. The grand total should be 4 records and 3.0 FTE.
 
 All demo IDs, districts and values are fictional; no personal records are included.
